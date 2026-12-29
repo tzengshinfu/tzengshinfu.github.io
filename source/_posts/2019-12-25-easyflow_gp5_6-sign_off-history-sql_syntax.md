@@ -79,6 +79,9 @@ FROM (
             WHEN currentState = 4
                 THEN @abortedText /**撤銷*/
             WHEN currentState = 3
+                AND LEAD(WorkItemData.definitionId) OVER (ORDER BY WorkItemData.createdTime) LIKE '%ADD%' 
+                THEN '向後加簽'
+            WHEN currentState = 3
                 AND WorkItemData.performType = 'NOTICE'
                 THEN @noticeText /**通知*/
             WHEN currentState = 3
@@ -122,6 +125,8 @@ FROM (
             ,WorkItem.skipUserName
             ,WorkItem.signoffState
             ,ParticipantActivityInstance.terminateReason
+            ,WorkItem.bypassPerformerOID
+            ,ParticipantActivityInstance.definitionId
         FROM WorkItem
         LEFT JOIN WorkAssignment
             ON WorkAssignment.workItemOID = WorkItem.OID
